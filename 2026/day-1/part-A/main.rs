@@ -112,6 +112,17 @@ fn main() {
         result = (*a).val * result;
     }
 
+    println!("{}", result);
+
+    let counts_mut_ref_rev = &mut counts;
+    counts_mut_ref_rev.reverse();
+
+    let mut result = 1;
+    for i in 0..3 {
+        let a = &counts[i];
+        result = (*a).val * result;
+    }
+
     println!("{}", counts[0].val);
 
     println!("{}", result);
