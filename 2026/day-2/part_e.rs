@@ -1,0 +1,192 @@
+use std::ops::{Index, IndexMut, Range};
+
+fn scorer(left: &str, right: &str, val: &str, vals: [&str; 5], score: &mut i32) -> bool {
+    if *left == *val {
+        if *right == **Index::index(&vals, 0) {
+            *score = *score + 1;
+        }
+        if *right == **Index::index(&vals, 1) {
+            *score = *score + 2;
+        }
+        if *right == **Index::index(&vals, 2) {
+            *score = *score + 3;
+        }
+        if *right == **Index::index(&vals, 3) {
+            *score = *score + 4;
+        }
+        if *right == **Index::index(&vals, 4) {
+            *score = *score + 5;
+        }
+        return true;
+    }
+    false
+}
+
+// main function has a string
+// program is a mutable vector of string slices
+// it is mutable the underlying string is not!
+// so we can move around the references
+//
+// rust docs for indexing say that
+// https://doc.rust-lang.org/std/ops/trait.Index.html
+// https://doc.rust-lang.org/std/ops/trait.IndexMut.html
+// thing[i] is equal to *thing.index(i) or *thing.index_mut(i) depending on whether thing is mutable
+// and being mutated (written not just read)
+//
+
+// a = &str it will be a copy of the reference in the vector
+// both a and thing[i] point to the same thing.
+// That underlying thing cannot change while both are valid
+// next_index = a copy of the the ref at thing[i + 1];
+//
+// *IndexMut::index_mut(program, i)
+// returns a &mut &str or a refernce which can use to mutate the underlying thing
+// So
+// go to mutable string slice address and assign a copy of *Index::index(program, i + 1);
+
+// sort r's to the front
+// sort v's to the front
+// sort b's to the front
+// sort g's to the front
+// sort y's to the front
+// sort o's to the front
+//
+// roygbv
+
+pub fn part_e_solution(program: &mut Vec<&str>) {
+    println!("{:?}", program);
+    println!("{}", program.len());
+    let mut range = Range {
+        start: 0,
+        end: program.len() - 1,
+    };
+    let mut end_index = program.len() - 1;
+    let mut done = false;
+
+    while !done {
+        match range.next() {
+            Some(num) => {
+                println!("outer {}", num);
+                let mut inner_range = Range {
+                    start: 0,
+                    end: end_index,
+                };
+                let mut inner_done = false;
+                while !inner_done {
+                    match inner_range.next() {
+                        Some(i) => {
+                            println!("inner {}", i);
+                            let a = *Index::index(program, i);
+                            if *a == *("r") {
+                                let next_index = *Index::index(program, i + 1);
+                                *IndexMut::index_mut(program, i) = next_index;
+                                *IndexMut::index_mut(program, i + 1) = a;
+                                continue;
+                            }
+                            if *a == *("v") {
+                                let next_index = *Index::index(program, i + 1);
+                                if *next_index != *("r") {
+                                    *IndexMut::index_mut(program, i) = next_index;
+                                    *IndexMut::index_mut(program, i + 1) = a;
+                                }
+                                continue;
+                            }
+                            if *a == *("b") {
+                                let next_index = *Index::index(program, i + 1);
+                                if *next_index != *("r") && *next_index != *("v") {
+                                    *IndexMut::index_mut(program, i) = next_index;
+                                    *IndexMut::index_mut(program, i + 1) = a;
+                                }
+                                continue;
+                            }
+                            if *a == *("g") {
+                                let next_index = *Index::index(program, i + 1);
+                                if *next_index != *("r")
+                                    && *next_index != *("v")
+                                    && *next_index != *("b")
+                                {
+                                    *IndexMut::index_mut(program, i) = next_index;
+                                    *IndexMut::index_mut(program, i + 1) = a;
+                                }
+                                continue;
+                            }
+                            if *a == *("y") {
+                                let next_index = *Index::index(program, i + 1);
+                                if *next_index != *("r")
+                                    && *next_index != *("v")
+                                    && *next_index != *("b")
+                                    && *next_index != *("g")
+                                {
+                                    *IndexMut::index_mut(program, i) = next_index;
+                                    *IndexMut::index_mut(program, i + 1) = a;
+                                }
+                                continue;
+                            }
+                            if *a == *("o") {
+                                continue;
+                            }
+                        }
+                        None => {
+                            inner_done = true;
+                            end_index = end_index - 1;
+                        }
+                    };
+                }
+            }
+            None => {
+                done = true;
+            }
+        };
+    }
+
+    program.reverse();
+
+    let mut score = 0;
+
+    let mut program_range = Range {
+        start: 0,
+        end: program.len() - 1,
+    };
+
+    if "r" == *Index::index(program, 0) {
+        score = score + 6;
+    } else {
+        scorer("r", program[0], "r", ["o", "y", "g", "b", "v"], &mut score);
+    }
+
+    loop {
+        match program_range.next() {
+            Some(index) => {
+                println!("score {}", score);
+                println!("proga index {}", program[index]);
+                let left = *Index::index(program, index);
+                let right = *Index::index(program, index + 1);
+                if *left == *right {
+                    score = score + 6;
+                    continue;
+                }
+                if scorer(left, right, "r", ["o", "y", "g", "b", "v"], &mut score) {
+                    continue;
+                }
+                if scorer(left, right, "o", ["y", "g", "b", "v", "r"], &mut score) {
+                    continue;
+                }
+                if scorer(left, right, "y", ["g", "b", "v", "r", "o"], &mut score) {
+                    continue;
+                }
+                if scorer(left, right, "g", ["b", "v", "r", "o", "y"], &mut score) {
+                    continue;
+                }
+                if scorer(left, right, "b", ["v", "r", "o", "y", "g"], &mut score) {
+                    continue;
+                }
+                if scorer(left, right, "v", ["r", "o", "y", "g", "b"], &mut score) {
+                    continue;
+                }
+            }
+            None => break,
+        }
+    }
+
+    println!("score {}", score)
+}
